@@ -28,21 +28,22 @@ import com.ritense.valtimoplugins.wordpressmail.domain.EmailSendRequest
 import com.ritense.valtimoplugins.wordpressmail.domain.NamedByteArrayResource
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.core.io.Resource
-import java.util.*
+import java.util.Optional
 import kotlin.streams.toList
 
 class WordpressMailPluginSender(
     private val wordpressMailPluginClient: WordpressMailPluginClient,
     private val applicationEventPublisher: ApplicationEventPublisher,
-    private val filters: Collection<MailFilter>
+    private val filters: Collection<MailFilter>,
 ) {
-
     fun send(rawMailMessage: RawMailMessage) {
         TODO("implement raw mail message")
     }
 
-    fun send(templatedMailMessage: TemplatedMailMessage,
-             clientProperties: Map<String, Any>): Optional<List<MailMessageStatus>> {
+    fun send(
+        templatedMailMessage: TemplatedMailMessage,
+        clientProperties: Map<String, Any>,
+    ): Optional<List<MailMessageStatus>> {
         val optionalMessage = applyFilters(templatedMailMessage)
         if (optionalMessage.isPresent) {
             return Optional.of(sendFiltered(templatedMailMessage, clientProperties))
@@ -50,8 +51,10 @@ class WordpressMailPluginSender(
         return Optional.empty()
     }
 
-    private fun sendFiltered(templatedMailMessage: TemplatedMailMessage,
-                             properties: Map<String, Any>): MutableList<MailMessageStatus> {
+    private fun sendFiltered(
+        templatedMailMessage: TemplatedMailMessage,
+        properties: Map<String, Any>,
+    ): MutableList<MailMessageStatus> {
         wordpressMailPluginClient.setProperties(WordpressMailProperties(properties))
 
         val statusList = mutableListOf<MailMessageStatus>()
@@ -67,23 +70,22 @@ class WordpressMailPluginSender(
                 applicationEventPublisher.publishEvent(
                     MailSendEvent(
                         mailStatus.email,
-                        templatedMailMessage.subject
-                    )
+                        templatedMailMessage.subject,
+                    ),
                 )
             }
         }
         return statusList
     }
 
-    private fun attachmentsToResources(attachments: AttachmentCollection): List<Resource>? {
-        return attachments.get()?.stream()
+    private fun attachmentsToResources(attachments: AttachmentCollection): List<Resource>? =
+        attachments
+            .get()
+            ?.stream()
             ?.map { NamedByteArrayResource(it.name.get(), it.content.get()) }
             ?.toList<NamedByteArrayResource>()
-    }
 
-    fun getMaximumSizeAttachments(): Int {
-        return MAX_SIZE_EMAIL_BODY_IN_BYTES
-    }
+    fun getMaximumSizeAttachments(): Int = MAX_SIZE_EMAIL_BODY_IN_BYTES
 
     private fun getTemplateIdByName(templateName: String): String {
         val template = wordpressMailPluginClient.getEmailTemplates().emails.firstOrNull { it.postTitle == templateName }
@@ -108,14 +110,14 @@ class WordpressMailPluginSender(
         return Optional.of(filteredTemplatedMailMessage)
     }
 
-    private fun prioritizedFilters(): Collection<MailFilter> {
-        return filters.stream()
+    private fun prioritizedFilters(): Collection<MailFilter> =
+        filters
+            .stream()
             .filter { it.isEnabled }
             .sorted(compareBy { it.priority })
             .toList()
-    }
 
     companion object {
-        const val MAX_SIZE_EMAIL_BODY_IN_BYTES: Int = 20000000  // 20mb. TODO: verify
+        const val MAX_SIZE_EMAIL_BODY_IN_BYTES: Int = 20000000 // 20mb. TODO: verify
     }
 }
