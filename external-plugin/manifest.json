@@ -1,0 +1,492 @@
+{
+  "pluginId": "ritense.wordpress-mail",
+  "version": "0.1.0",
+  "provider": "Ritense",
+  "translations": {
+    "en": {
+      "name": "WordPress mail",
+      "description": "Sends mail through the WordPress mail service.",
+      "config.baseUrl.label": "Base URL",
+      "config.baseUrl.tooltip": "Address of the WordPress site that runs the mail service, for example https://mail.example.nl. The plugin calls /wp-json/email/v1/... on it.",
+      "config.baseUrl.placeholder": "https://mail.example.nl",
+      "config.renderedTemplateName.label": "Default template",
+      "config.renderedTemplateName.tooltip": "Used when a mail is sent without a template, for example through the Mail plugin. The name (title) or id of a WordPress mail template that uses SUBJECT as its subject and BODY as its entire content.",
+      "config.renderedTemplateName.placeholder": "Default mail",
+      "action.send-mail.to.label": "Recipient",
+      "action.send-mail.to.tooltip": "One e-mail address, optionally with a name: Jane Doe <jane@example.nl>. Accepts a value such as pv:email or doc:/email.",
+      "action.send-mail.templateId.label": "Template",
+      "action.send-mail.templateId.tooltip": "Name of the mail template in WordPress (its title). The template id works as well.",
+      "action.send-mail.subject.label": "Subject",
+      "action.send-mail.subject.tooltip": "Optional. Available in the template as SUBJECT.",
+      "action.send-mail.placeholders.label": "Placeholders",
+      "action.send-mail.placeholders.tooltip": "Optional JSON object, for example {\"firstName\": \"Jane\"}, or a process variable that holds one (pv:mailPlaceholders). Each key is available in the template as VAR_<KEY>, e.g. VAR_FIRST_NAME. The business key is available as BUSINESS_KEY.",
+      "action.send-mail.placeholders.placeholder": "{\"firstName\": \"Jane\"}",
+      "contracts.nl.gzac.mail@1.title": "Mail",
+      "contracts.nl.gzac.mail@1.operations.send-rendered.title": "Send a rendered mail",
+      "contracts.nl.gzac.mail@1.operations.send-rendered.description": "Sends a rendered mail (HTML or text) to one recipient through the default template.",
+      "contracts.nl.gzac.mail@1.operations.send-template.title": "Send a WordPress mail template",
+      "contracts.nl.gzac.mail@1.operations.send-template.description": "Sends a WordPress mail template to one recipient."
+    },
+    "nl": {
+      "name": "WordPress-mail",
+      "description": "Verstuurt mail via de WordPress-mailservice.",
+      "config.baseUrl.label": "Basis-URL",
+      "config.baseUrl.tooltip": "Adres van de WordPress-site met de mailservice, bijvoorbeeld https://mail.example.nl. De plugin roept daarop /wp-json/email/v1/... aan.",
+      "config.baseUrl.placeholder": "https://mail.example.nl",
+      "config.renderedTemplateName.label": "Standaardsjabloon",
+      "config.renderedTemplateName.tooltip": "Wordt gebruikt als een mail zonder sjabloon wordt verstuurd, bijvoorbeeld via de plugin Mail. De naam (titel) of het ID van een WordPress-mailsjabloon met SUBJECT als onderwerp en BODY als volledige inhoud.",
+      "config.renderedTemplateName.placeholder": "Standaardmail",
+      "action.send-mail.to.label": "Ontvanger",
+      "action.send-mail.to.tooltip": "Eén e-mailadres, eventueel met een naam: Jan Jansen <jan@example.nl>. Je kunt ook een waarde als pv:email of doc:/email gebruiken.",
+      "action.send-mail.templateId.label": "Sjabloon",
+      "action.send-mail.templateId.tooltip": "Naam van het mailsjabloon in WordPress (de titel). Het sjabloon-ID werkt ook.",
+      "action.send-mail.subject.label": "Onderwerp",
+      "action.send-mail.subject.tooltip": "Optioneel. Beschikbaar in het sjabloon als SUBJECT.",
+      "action.send-mail.placeholders.label": "Placeholders",
+      "action.send-mail.placeholders.tooltip": "Optioneel JSON-object, bijvoorbeeld {\"voornaam\": \"Jan\"}, of een procesvariabele met zo'n object (pv:mailPlaceholders). Elke sleutel is in het sjabloon beschikbaar als VAR_<SLEUTEL>, bijvoorbeeld VAR_VOORNAAM. De business key van het dossier is beschikbaar als BUSINESS_KEY.",
+      "action.send-mail.placeholders.placeholder": "{\"voornaam\": \"Jan\"}",
+      "contracts.nl.gzac.mail@1.title": "Mail",
+      "contracts.nl.gzac.mail@1.operations.send-rendered.title": "Een opgemaakte e-mail versturen",
+      "contracts.nl.gzac.mail@1.operations.send-rendered.description": "Verstuurt een opgemaakte e-mail (HTML of tekst) naar één ontvanger via het standaardsjabloon.",
+      "contracts.nl.gzac.mail@1.operations.send-template.title": "WordPress-mailsjabloon versturen",
+      "contracts.nl.gzac.mail@1.operations.send-template.description": "Verstuurt een WordPress-mailsjabloon naar één ontvanger."
+    }
+  },
+  "compatibility": {
+    "minGzacVersion": "13.56.0"
+  },
+  "permissions": {
+    "capabilities": [
+      "http_request",
+      "log"
+    ]
+  },
+  "configurationSchema": {
+    "type": "object",
+    "required": [
+      "baseUrl"
+    ],
+    "properties": {
+      "baseUrl": {
+        "type": "string",
+        "title": "Base URL",
+        "format": "uri",
+        "x-egress-target": true,
+        "maxLength": 2048
+      },
+      "renderedTemplateName": {
+        "type": "string",
+        "title": "Default template",
+        "maxLength": 255
+      }
+    }
+  },
+  "actions": [
+    {
+      "key": "send-mail",
+      "title": "Send mail",
+      "description": "Sends a WordPress mail template to one recipient.",
+      "activityTypes": [
+        "SERVICE_TASK_START"
+      ],
+      "properties": [
+        {
+          "key": "to",
+          "type": "string",
+          "required": true
+        },
+        {
+          "key": "templateId",
+          "type": "string",
+          "required": true
+        },
+        {
+          "key": "subject",
+          "type": "string",
+          "required": false
+        },
+        {
+          "key": "placeholders",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "outputs": [
+        "messageId"
+      ]
+    }
+  ],
+  "provides": [
+    {
+      "contract": "nl.gzac.mail@1",
+      "title": "Mail",
+      "operations": [
+        {
+          "key": "send-rendered",
+          "title": "Send a rendered mail",
+          "input": {
+            "type": "object",
+            "required": [
+              "to",
+              "subject"
+            ],
+            "anyOf": [
+              {
+                "required": [
+                  "html"
+                ]
+              },
+              {
+                "required": [
+                  "text"
+                ]
+              }
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "to": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 50,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "email"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "email": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 320
+                    },
+                    "name": {
+                      "type": "string",
+                      "maxLength": 255
+                    }
+                  }
+                }
+              },
+              "cc": {
+                "type": "array",
+                "maxItems": 50,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "email"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "email": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 320
+                    },
+                    "name": {
+                      "type": "string",
+                      "maxLength": 255
+                    }
+                  }
+                }
+              },
+              "bcc": {
+                "type": "array",
+                "maxItems": 50,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "email"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "email": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 320
+                    },
+                    "name": {
+                      "type": "string",
+                      "maxLength": 255
+                    }
+                  }
+                }
+              },
+              "replyTo": {
+                "type": "array",
+                "maxItems": 10,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "email"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "email": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 320
+                    },
+                    "name": {
+                      "type": "string",
+                      "maxLength": 255
+                    }
+                  }
+                }
+              },
+              "from": {
+                "type": "object",
+                "required": [
+                  "email"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 320
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 255
+                  }
+                }
+              },
+              "subject": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 998
+              },
+              "html": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "attachments": {
+                "type": "array",
+                "maxItems": 20,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "filename",
+                    "contentBase64"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "filename": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 255
+                    },
+                    "contentType": {
+                      "type": "string",
+                      "maxLength": 255
+                    },
+                    "contentBase64": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "reference": {
+                "type": "string",
+                "maxLength": 255
+              }
+            }
+          },
+          "outputs": [
+            "messageId"
+          ],
+          "output": {
+            "type": "object",
+            "properties": {
+              "messageId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "key": "send-template",
+          "title": "Send a provider template",
+          "input": {
+            "type": "object",
+            "required": [
+              "to",
+              "templateId"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "to": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 50,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "email"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "email": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 320
+                    },
+                    "name": {
+                      "type": "string",
+                      "maxLength": 255
+                    }
+                  }
+                }
+              },
+              "cc": {
+                "type": "array",
+                "maxItems": 50,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "email"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "email": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 320
+                    },
+                    "name": {
+                      "type": "string",
+                      "maxLength": 255
+                    }
+                  }
+                }
+              },
+              "bcc": {
+                "type": "array",
+                "maxItems": 50,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "email"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "email": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 320
+                    },
+                    "name": {
+                      "type": "string",
+                      "maxLength": 255
+                    }
+                  }
+                }
+              },
+              "replyTo": {
+                "type": "array",
+                "maxItems": 10,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "email"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "email": {
+                      "type": "string",
+                      "minLength": 3,
+                      "maxLength": 320
+                    },
+                    "name": {
+                      "type": "string",
+                      "maxLength": 255
+                    }
+                  }
+                }
+              },
+              "from": {
+                "type": "object",
+                "required": [
+                  "email"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 320
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 255
+                  }
+                }
+              },
+              "subject": {
+                "type": "string",
+                "maxLength": 998
+              },
+              "templateId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "placeholders": {
+                "type": "object"
+              },
+              "attachments": {
+                "type": "array",
+                "maxItems": 20,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "filename",
+                    "contentBase64"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "filename": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 255
+                    },
+                    "contentType": {
+                      "type": "string",
+                      "maxLength": 255
+                    },
+                    "contentBase64": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "reference": {
+                "type": "string",
+                "maxLength": 255
+              }
+            }
+          },
+          "outputs": [
+            "messageId"
+          ],
+          "output": {
+            "type": "object",
+            "properties": {
+              "messageId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
