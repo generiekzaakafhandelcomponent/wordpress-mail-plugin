@@ -27,7 +27,7 @@ import org.springframework.web.client.RestClient
 import org.springframework.web.client.body
 
 class WordpressMailPluginClient(
-    private val wordpressMailRestClientBuilder: RestClient.Builder
+    private val wordpressMailRestClientBuilder: RestClient.Builder,
 ) {
     private var wordpressMailProperties: WordpressMailProperties? = null
 
@@ -39,7 +39,7 @@ class WordpressMailPluginClient(
     fun send(
         emailTemplateId: String,
         emailRequest: EmailSendRequest,
-        attachments: List<Resource>?
+        attachments: List<Resource>?,
     ): EmailSendResponse {
         val builder = MultipartBodyBuilder()
         builder.part("request", emailRequest, APPLICATION_JSON)
@@ -54,23 +54,20 @@ class WordpressMailPluginClient(
             .body<EmailSendResponse>()!!
     }
 
-    fun getEmailTemplates(): EmailTemplateResponse {
-        return restClient()
+    fun getEmailTemplates(): EmailTemplateResponse =
+        restClient()
             .get()
             .uri { it.pathSegment("wp-json", "email", "v1", "get").build() }
             .retrieve()
             .body<EmailTemplateResponse>()!!
-    }
 
     fun setProperties(wordpressMailProperties: WordpressMailProperties) {
         this.wordpressMailProperties = wordpressMailProperties
     }
 
-    private fun restClient(): RestClient {
-        return wordpressMailRestClientBuilder
+    private fun restClient(): RestClient =
+        wordpressMailRestClientBuilder
             .clone()
             .baseUrl(wordpressMailProperties!!.properties["baseUrl"].toString())
             .build()
-    }
-
 }

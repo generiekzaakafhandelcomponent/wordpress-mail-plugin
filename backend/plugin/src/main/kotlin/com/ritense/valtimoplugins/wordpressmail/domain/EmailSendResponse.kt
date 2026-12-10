@@ -14,13 +14,11 @@ data class EmailSendResponse(
         val content: String,
     )
 
-    fun toMailMessageStatus(): MailMessageStatus {
-        return MailMessageStatus
+    fun toMailMessageStatus(): MailMessageStatus =
+        MailMessageStatus
             .with(getRecipientEmailAddress(), "SENT", hashCode().toString())
             .build()
-    }
 
-    private fun getRecipientEmailAddress(): EmailAddress {
-        return EmailAddress.from(Regex("<(.+?)>").find(data.recipient)!!.groupValues[1])
-    }
+    private fun getRecipientEmailAddress(): EmailAddress =
+        EmailAddress.from(Regex("<(.+?)>").find(data.recipient)!!.groupValues[1])
 }

@@ -31,50 +31,43 @@ import org.springframework.web.client.RestClient
 
 @AutoConfiguration
 class WordpressMailAutoConfiguration {
-
     @Bean
-    fun wordpressMailPluginClient(
-        wordpressMailRestClientBuilder: RestClient.Builder
-    ): WordpressMailPluginClient {
-        return WordpressMailPluginClient(wordpressMailRestClientBuilder)
-    }
+    fun wordpressMailPluginClient(wordpressMailRestClientBuilder: RestClient.Builder): WordpressMailPluginClient =
+        WordpressMailPluginClient(wordpressMailRestClientBuilder)
 
     @Bean
     fun wordpressMailPluginFactory(
         pluginService: PluginService,
-        wordpressMailPluginService: WordpressMailPluginService
-    ): WordpressMailPluginFactory {
-        return WordpressMailPluginFactory(
+        wordpressMailPluginService: WordpressMailPluginService,
+    ): WordpressMailPluginFactory =
+        WordpressMailPluginFactory(
             pluginService,
-            wordpressMailPluginService
+            wordpressMailPluginService,
         )
-    }
 
     @Bean
     fun pluginMailSender(
         wordpressMailPluginClient: WordpressMailPluginClient,
         applicationEventPublisher: ApplicationEventPublisher,
-        filters: Collection<MailFilter>
-    ): WordpressMailPluginSender {
-        return WordpressMailPluginSender(
+        filters: Collection<MailFilter>,
+    ): WordpressMailPluginSender =
+        WordpressMailPluginSender(
             wordpressMailPluginClient,
             applicationEventPublisher,
-            filters
+            filters,
         )
-    }
 
     @Bean
     fun pluginMailService(
         valueResolverService: ValueResolverService,
         wordpressMailPluginSender: WordpressMailPluginSender,
         pluginService: PluginService,
-        documentenApiService: DocumentenApiService
-    ): WordpressMailPluginService {
-        return WordpressMailPluginService(
+        documentenApiService: DocumentenApiService,
+    ): WordpressMailPluginService =
+        WordpressMailPluginService(
             valueResolverService,
             wordpressMailPluginSender,
             pluginService,
-            documentenApiService
+            documentenApiService,
         )
-    }
 }

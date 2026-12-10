@@ -13,11 +13,13 @@ import java.net.URI
 import java.util.ArrayList
 
 @Plugin(
-    key = "wordpressmail", title = "Wordpress Mail Plugin", description = "Wordpress mail service plugin"
+    key = "wordpressmail",
+    title = "Wordpress Mail Plugin",
+    description = "Wordpress mail service plugin",
 )
 @Suppress("UNUSED")
 class WordpressMailPlugin(
-    private val wordpressMailPluginService: WordpressMailPluginService
+    private val wordpressMailPluginService: WordpressMailPluginService,
 ) {
     @PluginProperty(key = "baseUrl", secret = false, required = true)
     lateinit var baseUrl: URI
@@ -26,7 +28,7 @@ class WordpressMailPlugin(
         key = "send-mail",
         title = "Send email",
         description = "Wordpress mail send email",
-        activityTypes = [ActivityTypeWithEventName.SERVICE_TASK_START]
+        activityTypes = [ActivityTypeWithEventName.SERVICE_TASK_START],
     )
     fun send(
         @PluginActionProperty templateData: Array<TemplateDataEntry>,
@@ -34,32 +36,32 @@ class WordpressMailPlugin(
         @PluginActionProperty mailSendTaskTemplate: String,
         @PluginActionProperty mailSendTaskSubject: String,
         @PluginActionProperty mailSendTaskTo: String,
-        execution: DelegateExecution
+        execution: DelegateExecution,
     ) {
         logger.info { "sending an email for case ${execution.businessKey}" }
-        val mailProperties = arrayOf(
-            TemplateDataEntry("mailSendTaskFrom", mailSendTaskFrom),
-            TemplateDataEntry("mailSendTaskTemplate", mailSendTaskTemplate),
-            TemplateDataEntry("mailSendTaskSubject", mailSendTaskSubject),
-            TemplateDataEntry("mailSendTaskTo", mailSendTaskTo)
-        )
+        val mailProperties =
+            arrayOf(
+                TemplateDataEntry("mailSendTaskFrom", mailSendTaskFrom),
+                TemplateDataEntry("mailSendTaskTemplate", mailSendTaskTemplate),
+                TemplateDataEntry("mailSendTaskSubject", mailSendTaskSubject),
+                TemplateDataEntry("mailSendTaskTo", mailSendTaskTo),
+            )
 
-        wordpressMailPluginService.sendElementTemplateTaskMail(execution,
+        wordpressMailPluginService.sendElementTemplateTaskMail(
+            execution,
             mailProperties,
             templateData,
-            getMailClientProperties()
+            getMailClientProperties(),
         )
     }
 
-    private fun getMailClientProperties(): Map<String, Any> {
-        return mapOf("baseUrl" to baseUrl.toString())
-    }
+    private fun getMailClientProperties(): Map<String, Any> = mapOf("baseUrl" to baseUrl.toString())
 
     @PluginAction(
         key = "send-mail-with-attachment",
         title = "Send email with attachment",
         description = "Wordpress mail send email with attachment",
-        activityTypes = [ActivityTypeWithEventName.SERVICE_TASK_START]
+        activityTypes = [ActivityTypeWithEventName.SERVICE_TASK_START],
     )
     fun sendWithAttachment(
         @PluginActionProperty documentUrls: ArrayList<String>,
@@ -68,21 +70,23 @@ class WordpressMailPlugin(
         @PluginActionProperty mailSendTaskTemplate: String,
         @PluginActionProperty mailSendTaskSubject: String,
         @PluginActionProperty mailSendTaskTo: String,
-        execution: DelegateExecution
+        execution: DelegateExecution,
     ) {
         logger.info { "sending an email with attachments for case ${execution.businessKey}" }
-        val mailProperties = arrayOf(
-            TemplateDataEntry("mailSendTaskFrom", mailSendTaskFrom),
-            TemplateDataEntry("mailSendTaskTemplate", mailSendTaskTemplate),
-            TemplateDataEntry("mailSendTaskSubject", mailSendTaskSubject),
-            TemplateDataEntry("mailSendTaskTo", mailSendTaskTo)
-        )
+        val mailProperties =
+            arrayOf(
+                TemplateDataEntry("mailSendTaskFrom", mailSendTaskFrom),
+                TemplateDataEntry("mailSendTaskTemplate", mailSendTaskTemplate),
+                TemplateDataEntry("mailSendTaskSubject", mailSendTaskSubject),
+                TemplateDataEntry("mailSendTaskTo", mailSendTaskTo),
+            )
 
-        wordpressMailPluginService.sendElementTemplateTaskMailWithAttachment(execution,
+        wordpressMailPluginService.sendElementTemplateTaskMailWithAttachment(
+            execution,
             mailProperties,
             templateData,
             getMailClientProperties(),
-            documentUrls
+            documentUrls,
         )
     }
 
