@@ -4,10 +4,7 @@ import org.springframework.core.io.ByteArrayResource
 
 class NamedByteArrayResource(
     private val fileName: String,
-    byteArray: ByteArray
+    byteArray: ByteArray,
 ) : ByteArrayResource(byteArray, null) {
-
-    override fun getFilename(): String {
-        return fileName
-    }
+    override fun getFilename(): String = fileName
 }

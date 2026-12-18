@@ -6,12 +6,10 @@ import com.ritense.valtimoplugins.wordpressmail.service.WordpressMailPluginServi
 
 class WordpressMailPluginFactory(
     pluginService: PluginService,
-    private val wordpressMailPluginService: WordpressMailPluginService
+    private val wordpressMailPluginService: WordpressMailPluginService,
 ) : PluginFactory<WordpressMailPlugin>(pluginService) {
-
-    override fun create(): WordpressMailPlugin {
-        return WordpressMailPlugin(
-            wordpressMailPluginService
+    override fun create(): WordpressMailPlugin =
+        WordpressMailPlugin(
+            wordpressMailPluginService,
         )
-    }
 }
